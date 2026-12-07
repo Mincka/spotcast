@@ -2,6 +2,12 @@
 
 This repository is the continuation of the original [fondberg/spotcast](https://github.com/fondberg/spotcast) project. For the history of releases prior to v6, see the [original project's releases](https://github.com/fondberg/spotcast/releases). Releases v6.3.0 through v6.5.2 are documented in the [GitHub release notes](https://github.com/Mincka/spotcast/releases).
 
+## Unreleased
+
+### Fixes
+
+- `spotcast.transfer_playback` resumes an album on the track that was playing. When nothing was playing anymore and Spotcast rebuilt the playback from the last known state, an album restarted one track early, and if the first track (or a queued track that is the first of its own album) was playing, the call failed with `"position" can't be negative`. Albums now resume at the track itself, like playlists and liked songs already did, which also saves one or two calls to Spotify (thanks @drkdw, [#95](https://github.com/Mincka/spotcast/issues/95)).
+
 ## v6.6.8 (2026-11-27)
 
 ### Fixes

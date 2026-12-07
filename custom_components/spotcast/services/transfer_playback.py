@@ -13,10 +13,7 @@ import voluptuous as vol
 
 
 from custom_components.spotcast.spotify.account import SpotifyAccount
-from custom_components.spotcast.services.play_media import (
-    async_play_media,
-    async_track_index,
-)
+from custom_components.spotcast.services.play_media import async_play_media
 from custom_components.spotcast.services.utils import EXTRAS_SCHEMA
 from custom_components.spotcast.utils import copy_to_dict, get_account_entry
 
@@ -122,25 +119,17 @@ async def async_rebuild_playback(
 
     current_item = last_playback_state["item"]
 
-    # set the offset according to the context type
-    if context_type == "album":
-        track_index = 0
-        try:
-            track_index = await async_track_index(account, current_item["uri"])
-            track_index = track_index[1] - 1
-        except ValueError:
-            pass
-        call_data["data"]["offset"] = track_index
+    # set the offset according to the context type. Albums, playlists and
+    # liked songs resume at the current track's uri: Spotify starts that
+    # exact track, and a queued track from outside the context plays, then
+    # the context restarts from its first track. A numeric index needed
+    # extra API calls and was off by one for albums (#95, #582).
+    if context_type in ("album", "playlist", "collection"):
+        call_data["data"]["offset"] = current_item["uri"]
     # change the context to the episode if context is show
     elif context_type == "show":
         call_data["spotify_uri"] = current_item["uri"]
         call_data["data"]["offset"] = 0
-    # start the context directly at the current track's uri. This avoids
-    # paginating the whole context just to compute a numeric index, which
-    # is what made transfer_playback take up to a minute on large playlists
-    # (see #582).
-    elif context_type in ("playlist", "collection"):
-        call_data["data"]["offset"] = current_item["uri"]
     elif context_type == "artist":
         call_data["data"]["offset"] = None
     else:
