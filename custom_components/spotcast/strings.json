@@ -55,8 +55,10 @@
             "connection_error": "Unable to connect to Spotify using the {account_type} credentials. If you are upgrading from v5, note that the configuration process changed completely in v6. Make sure to follow the [installation guide]({release_url}). For more help, [open a ticket]({ticket_url}).",
             "already_configured": "This account is already configured in Home Assistant",
             "reauth_account_mismatch": "The account provided does not match the account being reauthenticated",
+            "reconfigure_account_mismatch": "The account provided does not match the account being reconfigured",
             "public_private_accounts_mismatch": "The profile from the OAuth credentials and the desktop credentials are for 2 different accounts. Make sure to provide information from the same account. If you are already logged in to Spotify on your browser, Home Assistant won't ask you to connect to a different account and will use the currently logged-in user.",
-            "reauth_successful": "Re-authentication was successful"
+            "reauth_successful": "Re-authentication was successful",
+            "reconfigure_successful": "Reconfiguration was successful"
         }
     },
     "options": {

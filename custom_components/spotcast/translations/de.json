@@ -55,8 +55,10 @@
             "connection_error": "Verbindungsaufbau mit den Zugangsdaten {account_type} nicht möglich. Wenn Sie von v5 upgraden, bedenken Sie, dass der Konfigurationsprozess in v6 komplett überarbeitet wurde. Stellen Sie sicher, dass Sie der [Installationsanleitung]({release_url}) folgen. Für mehr Hilfe, [öffnen Sie ein Ticket]({ticket_url}) (auf Englisch, bitte).",
             "already_configured": "Dieses Nutzerkonto ist bereits in Home Assistant konfiguriert.",
             "reauth_account_mismatch": "Das angegebene Konto ist nicht das, das aktualisiert werden soll.",
+            "reconfigure_account_mismatch": "Das angegebene Konto ist nicht das, das neu konfiguriert werden soll.",
             "public_private_accounts_mismatch": "Das Konto der OAuth-Zugangsdaten ist ein anderes als das der Desktop-Daten. Stellen Sie sicher, dass die Informationen zu demselben Konto gehören. Wenn Sie in Ihrem Browser in Spotify angemeldet sind, wird Home Assistant nicht nach einer erneuten Anmeldung fragen und das bereits angemeldete Konto verwenden. Wenn Sie ein anderes Konto verbinden wollen, müssen Sie sich zunächst bei Spotify abmelden.",
-            "reauth_successful": "Erneute Authentifizierung erfolgreich."
+            "reauth_successful": "Erneute Authentifizierung erfolgreich.",
+            "reconfigure_successful": "Neukonfiguration erfolgreich."
         }
     },
     "options": {

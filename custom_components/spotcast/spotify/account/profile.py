@@ -66,11 +66,19 @@ class ProfileMixin:
 
     @property
     def device_info(self) -> DeviceInfo:
-        """Returns the Home Assistant device info of the account."""
+        """Returns the Home Assistant device info of the account.
+
+        Spotify's February 2026 update dropped `product` from `/me` for
+        Development Mode apps, so the model falls back to plain
+        "Spotify" when the profile does not carry it.
+        """
+        product = self.product
+        model = "Spotify" if product is None else f"Spotify {product}"
+
         return DeviceInfo(
             identifiers={(DOMAIN, self.id)},
             manufacturer="Spotify AB",
-            model=f"Spotify {self.profile['product']}",
+            model=model,
             name=f"Spotcast {self.name}",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://open.spotify.com",

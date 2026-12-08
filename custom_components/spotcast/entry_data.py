@@ -39,7 +39,7 @@ class ApiWithImplementationItem(ApiItem):
 class EntryData(TypedDict):
     """Data format for Spotcast entry."""
 
-    public_api: ApiWithImplementationItem
+    external_api: ApiWithImplementationItem
     desktop_api: ApiItem
     name: str
     version: str
