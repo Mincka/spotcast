@@ -43,7 +43,11 @@ async def async_tracks_handler(
 
     for track in tracks:
 
-        track = track["track"]
+        track = track.get("track")
+
+        # an unavailable or removed track comes back as null
+        if track is None:
+            continue
 
         formatted_tracks.append({
             "id": track.get("id"),

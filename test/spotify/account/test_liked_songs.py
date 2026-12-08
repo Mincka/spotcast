@@ -217,3 +217,28 @@ class TestLikedSongs(TestCase):
 
     def test_name_is_expected_value(self):
         self.assertEqual(self.result, self.expected)
+
+
+class TestNullLikedTrack(TestCase):
+    """A null saved track (unavailable or removed) is skipped"""
+
+    @patch(f"{TEST_MODULE}.Store", spec=Store, new_callable=MagicMock)
+    @patch(f"{TEST_MODULE}.Spotify", spec=Spotify)
+    def test_null_track_skipped(self, _spotify: MagicMock, _store: MagicMock):
+        public_session = MagicMock(spec=PublicSession)
+        public_session.token = {"access_token": "12345", "expires_at": 1.0}
+
+        account = SpotifyAccount(
+            entry_id="12345",
+            hass=MagicMock(spec=HomeAssistant),
+            public_session=public_session,
+            private_session=MagicMock(spec=DesktopSession),
+            is_default=True
+        )
+        account._datasets["liked_songs"].expires_at = time() + 999
+        account._datasets["liked_songs"]._data = [
+            {"track": {"uri": "spotify:track:foo"}},
+            {"track": None},
+        ]
+
+        self.assertEqual(account.liked_songs, ["spotify:track:foo"])

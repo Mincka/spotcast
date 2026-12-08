@@ -74,3 +74,30 @@ class TestServiceCall(IsolatedAsyncioTestCase):
                 "tracks": ["foo", "bar", "baz"]
             }
         )
+
+
+class TestUnavailableEpisodeSkipped(IsolatedAsyncioTestCase):
+    """A null saved episode (unavailable or removed) is skipped"""
+
+    @patch(f"{TEST_MODULE}.get_account_entry", new_callable=MagicMock)
+    @patch(f"{TEST_MODULE}.async_play_custom_context")
+    @patch.object(SpotifyAccount, "async_from_config_entry")
+    async def test_null_episode_skipped(
+            self,
+            mock_account: AsyncMock,
+            _mock_play: AsyncMock,
+            _mock_entries: MagicMock,
+    ):
+        account = MagicMock(spec=SpotifyAccount)
+        account.async_saved_episodes = AsyncMock(return_value=[
+            {"episode": {"uri": "foo"}},
+            {"episode": None},
+            {"episode": {"uri": "bar"}},
+        ])
+        mock_account.return_value = account
+        call = MagicMock(spec=ServiceCall)
+        call.data = {"media_player": {"entity_id": ["media_player.foo"]}}
+
+        await async_play_saved_episodes(MagicMock(spec=HomeAssistant), call)
+
+        self.assertEqual(call.data["tracks"], ["foo", "bar"])

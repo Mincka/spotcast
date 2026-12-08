@@ -21,7 +21,9 @@ def select_image_url(images: list[dict]) -> str:
     image_url = None
     max_area = 0
 
-    for image in images:
+    # Spotify sends `images: null` for some items, such as playlists
+    # without a cover
+    for image in images or []:
 
         width = image.get("width")
         height = image.get("height")

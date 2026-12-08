@@ -7,7 +7,6 @@ Classes:
 from logging import getLogger
 
 from custom_components.spotcast.sensor.abstract_sensor import SpotcastSensor
-from custom_components.spotcast.utils import copy_to_dict
 
 LOGGER = getLogger(__name__)
 
@@ -40,40 +39,3 @@ class SpotifyPlaylistsSensor(SpotcastSensor):
         )
 
         self._attr_state = count
-
-    @staticmethod
-    def _clean_playlist(playlist: dict) -> dict:
-        """Cleans a playlist for attributes in Home Assistant"""
-        keep = (
-            "description",
-            "name",
-            "owner",
-            "collaborative",
-            "uri",
-            "image",
-        )
-
-        playlist = copy_to_dict(playlist)
-
-        playlist["owner"] = playlist["owner"]["id"]
-
-        max_area = -1
-
-        for image in playlist["images"]:
-
-            try:
-                area = image["height"] * image["width"]
-            except TypeError:
-                area = 0
-
-            if area > max_area:
-                playlist["image"] = image["url"]
-                max_area = area
-
-        result = {}
-
-        for key, value in playlist.items():
-            if key in keep:
-                result[key] = value
-
-        return result

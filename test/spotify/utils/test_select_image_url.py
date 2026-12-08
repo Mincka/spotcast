@@ -53,3 +53,10 @@ class TestImageWithoutSize(TestCase):
 
     def test_correct_image_selected(self):
         self.assertEqual(self.result, "http://image.com/2")
+
+
+class TestNullImages(TestCase):
+    """Spotify sends `images: null` for some items"""
+
+    def test_none_returns_no_url(self):
+        self.assertIsNone(select_image_url(None))
