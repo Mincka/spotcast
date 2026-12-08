@@ -51,12 +51,13 @@ async def async_play_saved_episodes(hass: HomeAssistant, call: ServiceCall):
     account = await SpotifyAccount.async_from_config_entry(hass, entry)
 
     episodes = await account.async_saved_episodes(limit)
-    # an unavailable or removed episode comes back as null
+    # an unavailable or removed episode comes back as null, or as an
+    # episode without uri
     episode_uris = [
-        x["episode"]["uri"]
+        (x.get("episode") or {}).get("uri")
         for x in episodes
-        if x.get("episode") is not None
     ]
+    episode_uris = [x for x in episode_uris if x is not None]
 
     call_data = copy_to_dict(call.data)
     call_data["tracks"] = episode_uris

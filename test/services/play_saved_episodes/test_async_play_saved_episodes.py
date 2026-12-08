@@ -92,6 +92,7 @@ class TestUnavailableEpisodeSkipped(IsolatedAsyncioTestCase):
         account.async_saved_episodes = AsyncMock(return_value=[
             {"episode": {"uri": "foo"}},
             {"episode": None},
+            {"episode": {"uri": None}},
             {"episode": {"uri": "bar"}},
         ])
         mock_account.return_value = account

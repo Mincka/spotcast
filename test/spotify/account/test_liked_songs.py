@@ -239,6 +239,7 @@ class TestNullLikedTrack(TestCase):
         account._datasets["liked_songs"]._data = [
             {"track": {"uri": "spotify:track:foo"}},
             {"track": None},
+            {"track": {"uri": None}},
         ]
 
         self.assertEqual(account.liked_songs, ["spotify:track:foo"])
