@@ -67,7 +67,8 @@ class TestShuffleOveride(IsolatedAsyncioTestCase):
             "account": MagicMock(spec=SpotifyAccount),
         }
 
-        self.mocks["account"]._last_playback_state = {
+        self.mocks["account"].async_last_playback_state = AsyncMock()
+        self.mocks["account"].async_last_playback_state.return_value = {
             "repeat_state": "context",
             "shuffle_state": True,
             "context": {
@@ -88,7 +89,7 @@ class TestShuffleOveride(IsolatedAsyncioTestCase):
             }
         }
 
-    async def test_repeat_is_not_set(self):
+    async def test_shuffle_is_not_set(self):
         self.call_data["data"]["shuffle"] = False
         result = await async_rebuild_playback(
             self.call_data,
@@ -97,7 +98,7 @@ class TestShuffleOveride(IsolatedAsyncioTestCase):
 
         self.assertFalse(result["data"]["shuffle"])
 
-    async def test_repeat_was_set(self):
+    async def test_shuffle_was_set(self):
         result = await async_rebuild_playback(
             self.call_data,
             self.mocks["account"],
@@ -597,3 +598,75 @@ class TestArtistContext(IsolatedAsyncioTestCase):
 
     def test_offset_removed(self):
         self.assertIsNone(self.result["data"]["offset"])
+
+
+class TestNoContextTrack(IsolatedAsyncioTestCase):
+    """Autoplay or a lone track: no context, resume the track (#98)"""
+
+    async def asyncSetUp(self):
+        self.account = MagicMock(spec=SpotifyAccount)
+        self.account.async_last_playback_state = AsyncMock(return_value={
+            "repeat_state": "off",
+            "shuffle_state": False,
+            "progress_ms": 42000,
+            "context": None,
+            "item": {"uri": "spotify:track:bar"},
+        })
+
+        self.call_data = {
+            "media_player": {"entity_id": ["media_player.foo"]},
+            "data": {},
+        }
+
+    async def test_track_resumed_alone_at_position(self):
+        result = await async_rebuild_playback(self.call_data, self.account)
+
+        self.assertEqual(
+            result,
+            {
+                "media_player": {"entity_id": ["media_player.foo"]},
+                "spotify_uri": "spotify:track:bar",
+                "data": {
+                    "track_context": "track",
+                    "repeat": "off",
+                    "shuffle": False,
+                    "position": 42.0,
+                },
+            },
+        )
+
+    async def test_user_track_context_kept(self):
+        self.call_data["data"]["track_context"] = "album"
+
+        result = await async_rebuild_playback(self.call_data, self.account)
+
+        self.assertEqual(result["data"]["track_context"], "album")
+        self.assertNotIn("offset", result["data"])
+
+
+class TestNoContextEpisode(IsolatedAsyncioTestCase):
+    """An episode without context is resumed, play_media finds its show"""
+
+    async def test_episode_resumed_at_position(self):
+        account = MagicMock(spec=SpotifyAccount)
+        account.async_last_playback_state = AsyncMock(return_value={
+            "repeat_state": "off",
+            "shuffle_state": False,
+            "progress_ms": 1500,
+            "context": None,
+            "item": {"uri": "spotify:episode:bar"},
+        })
+
+        result = await async_rebuild_playback({"data": {}}, account)
+
+        self.assertEqual(
+            result,
+            {
+                "spotify_uri": "spotify:episode:bar",
+                "data": {
+                    "repeat": "off",
+                    "shuffle": False,
+                    "position": 1.5,
+                },
+            },
+        )
