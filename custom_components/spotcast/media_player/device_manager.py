@@ -161,6 +161,15 @@ class DeviceManager:  # pylint: disable=too-many-instance-attributes
         current: dict[str, dict] = {}
 
         for device in current_devices:
+            # Spotify may report a device without id: it cannot be
+            # targeted, so no entity is made for it
+            if device.get("id") is None:
+                LOGGER.debug(
+                    "Ignoring player `%s`: Spotify reports no device id",
+                    device.get("name"),
+                )
+                continue
+
             device["type"] = self.clean_device_type(device)
 
             if device["type"] in self.IGNORE_DEVICE_TYPES:

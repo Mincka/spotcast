@@ -119,3 +119,25 @@ class TestFilteredDeviceSkipped(TestCase):
     def test_only_unfiltered_device_kept(self):
         names = [device["name"] for device in self.result.values()]
         self.assertEqual(names, ["Kitchen Speaker"])
+
+
+class TestDeviceWithoutIdSkipped(TestCase):
+    """Spotify may report a device without id: no entity for it"""
+
+    def setUp(self):
+        self.manager = build_manager()
+        self.manager._account.id = "dummy"
+        self.manager.apply_device_options({
+            "stale_device_timeout": 7,
+            "device_filter_mode": "deny",
+            "device_filter_patterns": "",
+        })
+
+        self.result = self.manager._key_current_devices([
+            {"id": None, "name": "Restricted Speaker", "type": "Speaker"},
+            {"id": "abc123", "name": "Kitchen Speaker", "type": "Speaker"},
+        ])
+
+    def test_only_device_with_id_kept(self):
+        names = [device["name"] for device in self.result.values()]
+        self.assertEqual(names, ["Kitchen Speaker"])

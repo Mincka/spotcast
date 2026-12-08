@@ -28,8 +28,10 @@ class LibraryMixin:
     def liked_songs(self) -> list:
         """Returns the list of liked songs for the account."""
         liked_songs = self.get_dataset("liked_songs")
-        liked_songs = [x["track"]["uri"] for x in liked_songs]
-        return liked_songs
+        # an unavailable or removed track comes back as null, or as a
+        # track without uri
+        liked_songs = [(x.get("track") or {}).get("uri") for x in liked_songs]
+        return [x for x in liked_songs if x is not None]
 
     async def async_saved_episodes(
         self,
