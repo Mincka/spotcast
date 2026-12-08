@@ -20,6 +20,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     ConfigEntry,
     SOURCE_REAUTH,
+    SOURCE_RECONFIGURE,
 )
 import voluptuous as vol
 from spotipy import Spotify
@@ -169,6 +170,7 @@ class SpotcastFlowHandler(  # pylint: disable=abstract-method
     Methods:
         - async_oauth_create_entry
         - async_step_reauth_confirm
+        - async_step_reconfigure
 
     Functions:
         - async_get_options_flow
@@ -474,16 +476,26 @@ class SpotcastFlowHandler(  # pylint: disable=abstract-method
             )
 
         external_api["id"] = current_user["id"]
-        name = current_user.get("display_name", current_user["id"])
+        # `display_name` can be present and null, so a .get default
+        # would not apply
+        name = current_user.get("display_name") or current_user["id"]
 
         self.data["name"] = name
 
         await self.async_set_unique_id(current_user["id"])
 
-        if self.source == SOURCE_REAUTH:
-            self._abort_if_unique_id_mismatch(reason="reauth_account_mismatch")
+        if self.source in (SOURCE_REAUTH, SOURCE_RECONFIGURE):
+            self._abort_if_unique_id_mismatch(
+                reason=f"{self.source}_account_mismatch"
+            )
+
+            if self.source == SOURCE_REAUTH:
+                entry = self._get_reauth_entry()
+            else:
+                entry = self._get_reconfigure_entry()
+
             return self.async_update_reload_and_abort(
-                self._get_reauth_entry(),
+                entry,
                 title=name,
                 data=self.data,
             )
@@ -530,6 +542,23 @@ class SpotcastFlowHandler(  # pylint: disable=abstract-method
         return await self.async_step_pick_implementation(
             user_input={"implementation": auth_implementation}
         )
+
+    async def async_step_reconfigure(
+        self,
+        user_input: dict[str, Any] | None = None,  # pylint: disable=W0613
+    ) -> ConfigFlowResult:
+        """Authorize an existing entry again, both APIs, and update it
+        in place.
+
+        Overrides the Spotify integration's step, which reads
+        `auth_implementation` at the top level of the entry data and
+        raised a KeyError (a config flow 500) on spotcast entries, which
+        keep it under `external_api`. Unlike reauthentication, the
+        implementation is not preselected: when several application
+        credentials exist, the user picks one, which is how an entry
+        moves to a new Client ID.
+        """
+        return await self.async_step_pick_implementation()
 
     @staticmethod
     def async_get_options_flow(

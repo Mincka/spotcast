@@ -2,6 +2,14 @@
 
 This repository is the continuation of the original [fondberg/spotcast](https://github.com/fondberg/spotcast) project. For the history of releases prior to v6, see the [original project's releases](https://github.com/fondberg/spotcast/releases). Releases v6.3.0 through v6.5.2 are documented in the [GitHub release notes](https://github.com/Mincka/spotcast/releases).
 
+## Unreleased
+
+### Fixes
+
+- Spotcast loads again for Spotify apps in Development Mode. Since Spotify's February 2026 update their profile no longer includes the subscription `product`, and the Spotcast account device still read it, so every sensor and binary sensor failed to set up with `KeyError: 'product'`. The device model now reads "Spotify" when Spotify does not send the product (thanks @nareso, [#104](https://github.com/Mincka/spotcast/issues/104)).
+- **Reconfigure** works on Spotcast entries. Home Assistant added a reconfigure step to its Spotify integration, which Spotcast builds on, and that step looked for data Spotcast stores elsewhere, so opening Reconfigure failed with "500 Internal Server Error". Spotcast now has its own step: it runs both Spotify authorizations again, lets you pick other application credentials when you have several, refuses a different Spotify account, and updates the entry in place ([#104](https://github.com/Mincka/spotcast/issues/104)).
+- A Spotify account without a display name is now named after its id when it is added, instead of getting an empty title.
+
 ## v6.6.10 (2026-12-08)
 
 ### Fixes
