@@ -2,6 +2,14 @@
 
 Transfers the active or most recent playback of an account to a different media player
 
+When Spotify reports no active playback (for example after a TTS announcement on a Cast speaker), Spotcast rebuilds the last known playback:
+
+1. the last context (album, playlist, liked songs, show, artist), at the track or episode that was playing;
+2. without a context (Spotify's autoplay, or a track started on its own), the track or episode that was playing, alone;
+3. liked songs, only when nothing playable is known.
+
+The repeat, shuffle and position of the last playback are restored unless set in `data`.
+
 ## Action
 
 ```yaml
