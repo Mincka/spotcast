@@ -5,6 +5,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.core import HomeAssistant
 from homeassistant.components.websocket_api import ActiveConnection
 
+from custom_components.spotcast.spotify.utils import playlist_entry_item
 from custom_components.spotcast.websocket.utils import (
     websocket_wrapper,
     async_get_account,
@@ -41,9 +42,9 @@ async def async_tracks_handler(
 
     formatted_tracks = []
 
-    for track in tracks:
+    for entry in tracks:
 
-        track = track.get("track")
+        track = playlist_entry_item(entry)
 
         # an unavailable or removed track comes back as null
         if track is None:

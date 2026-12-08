@@ -31,10 +31,12 @@ class SpotifyFollowersSensor(SpotcastSensor):
         """Updates the number of followers from the coordinator data"""
         profile = self.coordinator.data["profile"]
 
-        follower_count = profile["followers"]["total"]
+        # `followers` is no longer returned to Development Mode apps
+        # since Spotify's February 2026 update
+        follower_count = (profile.get("followers") or {}).get("total")
 
         LOGGER.debug(
-            "Found %d followers for spotify account `%s`",
+            "Found %s followers for spotify account `%s`",
             follower_count,
             self.account.name
         )

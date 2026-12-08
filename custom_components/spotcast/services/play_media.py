@@ -21,6 +21,7 @@ from custom_components.spotcast.media_player.exceptions import (
 from custom_components.spotcast.spotify import SpotifyAccount
 from custom_components.spotcast.utils import get_account_entry
 from custom_components.spotcast.spotify.utils import (
+    playlist_entry_item,
     url_to_uri,
     suppress_playlist_404_logs,
 )
@@ -228,9 +229,9 @@ async def async_context_index(
     elif context_type == "playlist":
         items = await account.async_get_playlist_tracks(context_uri)
         track_uris = [
-            x["track"]["uri"]
-            for x in items
-            if x.get("track") is not None
+            item["uri"]
+            for item in map(playlist_entry_item, items)
+            if item is not None
         ]
     else:
         raise ServiceValidationError(

@@ -63,3 +63,40 @@ class TestSuccessfulUpdate(TestCase):
 
     def test_raw_profile_not_modified(self):
         self.assertIn("followers", self.coordinator.data["profile"])
+
+
+class TestRemovedFieldsNotReturned(TestCase):
+    """Development Mode apps no longer get `explicit_content`,
+    `followers`, `country`, `email` and `product` (Feb 2026)"""
+
+    def test_attributes_keep_what_is_there(self):
+        coordinator = MagicMock(spec=SpotcastCoordinator)
+        coordinator.account = MagicMock(spec=SpotifyAccount)
+        coordinator.account.name = "Dummy Account"
+        coordinator.account.entry_id = "12345"
+        coordinator.data = {
+            "profile": {
+                "id": "dummy_id",
+                "display_name": "Dummy",
+                "type": "user",
+                "uri": "spotify:user:dummy_id",
+                "href": "http://locahost",
+                "external_urls": {"spotify": "http://locahost"},
+                "images": [],
+            }
+        }
+
+        sensor = SpotifyProfileSensor(coordinator)
+        sensor._update_from_coordinator()
+
+        self.assertEqual(sensor.state, STATE_OK)
+        self.assertEqual(
+            sensor.extra_state_attributes,
+            {
+                "id": "dummy_id",
+                "display_name": "Dummy",
+                "type": "user",
+                "uri": "spotify:user:dummy_id",
+                "entry_id": "12345",
+            },
+        )

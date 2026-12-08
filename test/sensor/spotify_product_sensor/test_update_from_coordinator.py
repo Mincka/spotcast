@@ -29,3 +29,18 @@ class TestSuccessfulUpdate(TestCase):
 
     def test_attribute_state_was_set_to_product(self):
         self.assertEqual(self.sensor.state, "premium")
+
+
+class TestProductNotReturned(TestCase):
+    """Development Mode apps no longer get `product` (Feb 2026)"""
+
+    def test_state_unknown(self):
+        coordinator = MagicMock(spec=SpotcastCoordinator)
+        coordinator.account = MagicMock(spec=SpotifyAccount)
+        coordinator.account.name = "Dummy Account"
+        coordinator.data = {"profile": {"id": "dummy_id"}}
+
+        sensor = SpotifyProductSensor(coordinator)
+        sensor._update_from_coordinator()
+
+        self.assertIsNone(sensor.state)
