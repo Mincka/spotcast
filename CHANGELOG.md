@@ -2,6 +2,15 @@
 
 This repository is the continuation of the original [fondberg/spotcast](https://github.com/fondberg/spotcast) project. For the history of releases prior to v6, see the [original project's releases](https://github.com/fondberg/spotcast/releases). Releases v6.3.0 through v6.5.2 are documented in the [GitHub release notes](https://github.com/Mincka/spotcast/releases).
 
+## v6.6.10 (2026-12-08)
+
+### Fixes
+
+- `spotcast.transfer_playback` resumes the track that was playing when its playback had no context. After Spotify's autoplay, or a track started on its own, the last known playback has a track but no album or playlist, and Spotcast started liked songs instead. It now resumes that track (or episode) at the same position, and only falls back to liked songs when nothing playable is known. It also no longer fails when the last known playback was an ad (thanks @drkdw, [#98](https://github.com/Mincka/spotcast/issues/98)).
+- `spotcast/tracks` works again for Spotify apps in Development Mode. Spotify's February 2026 update renamed the `track` field of playlist entries to `item`, so every call failed with `KeyError: 'track'`. The same rename made `spotcast.play_media` with a playlist `track_context` report that the track was not part of the playlist. Both now read the new and the old field (thanks @froling, [#101](https://github.com/Mincka/spotcast/issues/101)).
+- The followers, product and profile sensors no longer fail on every update for Spotify apps in Development Mode, which no longer get `followers`, `product` and `explicit_content` from Spotify since February 2026. The followers and product sensors report `unknown`, and the profile sensor keeps the attributes Spotify still sends ([#102](https://github.com/Mincka/spotcast/pull/102)).
+- Unavailable items in Spotify's answers no longer break Spotcast: a removed track in a playlist, an unavailable saved episode or liked song, a missing image list in search results, or a device reported without id are now skipped ([#100](https://github.com/Mincka/spotcast/pull/100)).
+
 ## v6.6.9 (2026-12-07)
 
 ### Fixes
