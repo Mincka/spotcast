@@ -37,7 +37,9 @@ class SpotifyProductSensor(SpotcastSensor):
         LOGGER.debug(
             "Account `%s` has the `%s` subscription",
             profile["id"],
-            profile["product"],
+            profile.get("product"),
         )
 
-        self._attr_state = profile["product"]
+        # `product` is no longer returned to Development Mode apps since
+        # Spotify's February 2026 update
+        self._attr_state = profile.get("product")

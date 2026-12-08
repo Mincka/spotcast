@@ -71,3 +71,23 @@ class TestInvalidContext(IsolatedAsyncioTestCase):
                 "spotify:album:foo",
                 "spotify:track:zzz",
             )
+
+
+class TestPlaylistItemRename(IsolatedAsyncioTestCase):
+    """Development Mode apps get `item` instead of `track` (#101)"""
+
+    async def test_index_found_in_item_entries(self):
+        account = MagicMock(spec=SpotifyAccount)
+        account.async_get_playlist_tracks = AsyncMock(return_value=[
+            {"item": {"uri": "spotify:track:aaa"}},
+            {"item": None},
+            {"item": {"uri": "spotify:track:bbb"}},
+        ])
+
+        result = await async_context_index(
+            account,
+            "spotify:playlist:foo",
+            "spotify:track:bbb",
+        )
+
+        self.assertEqual(result, ("spotify:playlist:foo", 1))

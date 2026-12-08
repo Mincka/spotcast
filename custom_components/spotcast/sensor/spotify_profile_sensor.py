@@ -70,18 +70,25 @@ class SpotifyProfileSensor(SpotcastSensor):
             - dict: a clean profile for better
         """
 
-        profile["filter_explicit_enabled"] = profile["explicit_content"][
-            "filter_enabled"
-        ]
-        profile["filter_explicit_locked"] = profile["explicit_content"][
-            "filter_locked"
-        ]
-        profile.pop("explicit_content")
+        # `explicit_content`, `followers`, `country`, `email` and
+        # `product` are no longer returned to Development Mode apps since
+        # Spotify's February 2026 update: keep only what is there
+        explicit_content = profile.pop("explicit_content", None)
 
-        profile["followers_count"] = profile["followers"]["total"]
-        profile.pop("followers")
-        profile.pop("href")
-        profile.pop("external_urls")
-        profile.pop("images")
+        if explicit_content is not None:
+            profile["filter_explicit_enabled"] = explicit_content.get(
+                "filter_enabled"
+            )
+            profile["filter_explicit_locked"] = explicit_content.get(
+                "filter_locked"
+            )
+
+        followers = profile.pop("followers", None)
+
+        if followers is not None:
+            profile["followers_count"] = followers.get("total")
+
+        for key in ("href", "external_urls", "images"):
+            profile.pop(key, None)
 
         return profile

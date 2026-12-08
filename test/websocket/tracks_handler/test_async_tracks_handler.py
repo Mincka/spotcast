@@ -136,3 +136,31 @@ class TestUnavailableTrackSkipped(IsolatedAsyncioTestCase):
         result = connection.send_result.call_args.args[1]
         self.assertEqual(result["total"], 1)
         self.assertEqual(result["tracks"][0]["uri"], "spotify:track:foo")
+
+
+class TestItemRename(IsolatedAsyncioTestCase):
+    """Development Mode apps get `item` instead of `track` (#101)"""
+
+    @patch(f"{TEST_MODULE}.async_get_account")
+    async def test_item_entries_listed(self, mock_account: AsyncMock):
+        account = MagicMock(spec=SpotifyAccount)
+        account.id = "12345"
+        account.async_get_playlist_tracks = AsyncMock(return_value=[
+            {"item": {"id": "foo", "uri": "spotify:track:foo"}},
+            {"item": None},
+            {"item": {"id": "bar", "uri": "spotify:episode:bar"}},
+        ])
+        mock_account.return_value = account
+        connection = MagicMock(spec=ActiveConnection)
+
+        await async_tracks_handler(
+            MagicMock(spec=HomeAssistant),
+            connection,
+            {"id": 1, "playlist_id": "spotify:playlist:foo"},
+        )
+
+        result = connection.send_result.call_args.args[1]
+        self.assertEqual(
+            [x["uri"] for x in result["tracks"]],
+            ["spotify:track:foo", "spotify:episode:bar"],
+        )

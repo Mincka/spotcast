@@ -135,12 +135,12 @@ Spotcast creates multiple entities for each Spotify account.
 | :---                                | :---                                                                                   | :---:           |
 | `sensor.[...]_spotify_profile`      | Reports the profile of the Spotify account. Provides attributes linked to the account. | `ok\|unknown`   |
 | `sensor.[...]_spotify_devices`      | Tracks the number of devices available for the account.                                | `int`           |
-| `sensor.[...]_spotify_followers`    | Tracks the number of followers the account has.                                        | `int`           |
+| `sensor.[...]_spotify_followers`    | Tracks the number of followers the account has. `unknown` for Spotify apps in Development Mode, which no longer get it since February 2026. | `int\|unknown`  |
 | `sensor.[...]_spotify_liked_songs`  | Tracks the number of songs liked by the account.                                       | `int`           |
 | `sensor.[...]_spotify_playlists`    | Tracks the number of playlists created by the account.                                 | `int`           |
 | `sensor.[...]_spotify_current_playlist` | Reports the name of the playlist currently playing, resolved through Spotify's internal endpoint so it also works for editorial playlists. | `str\|unknown`  |
 | `sensor.[...]_spotify_account_type` | Diagnostic sensor that reports the type of account connected through Spotcast.         | `user`          |
-| `sensor.[...]_spotify_product`      | Diagnostic sensor that reports the subscription level of the account.                  | `premium\|free` |
+| `sensor.[...]_spotify_product`      | Diagnostic sensor that reports the subscription level of the account. `unknown` for Spotify apps in Development Mode, which no longer get it since February 2026. | `premium\|free\|unknown` |
 
 ### Binary sensors
 
