@@ -670,3 +670,27 @@ class TestNoContextEpisode(IsolatedAsyncioTestCase):
                 },
             },
         )
+
+
+class TestContextWithoutItem(IsolatedAsyncioTestCase):
+    """An ad or unknown item in a context: start the context, no crash"""
+
+    async def test_context_started_without_progress(self):
+        account = MagicMock(spec=SpotifyAccount)
+        account.async_last_playback_state = AsyncMock(return_value={
+            "repeat_state": "off",
+            "shuffle_state": True,
+            "progress_ms": None,
+            "context": {"uri": "spotify:album:foo", "type": "album"},
+            "item": None,
+        })
+
+        result = await async_rebuild_playback({"data": {}}, account)
+
+        self.assertEqual(
+            result,
+            {
+                "spotify_uri": "spotify:album:foo",
+                "data": {"repeat": "off", "shuffle": True, "offset": 0},
+            },
+        )

@@ -129,15 +129,20 @@ async def async_rebuild_playback(
     else:
         call_data["spotify_uri"] = context_uri
 
-    # set extras if not set by user
-    if extras.get("repeat") is None:
-        extras["repeat"] = last_playback_state["repeat_state"]
+    # set extras if not set by user. Spotify may report no progress
+    # (an ad, an unknown item), then playback starts at the beginning
+    repeat = last_playback_state.get("repeat_state")
+    shuffle = last_playback_state.get("shuffle_state")
+    progress_ms = last_playback_state.get("progress_ms")
 
-    if extras.get("shuffle") is None:
-        extras["shuffle"] = last_playback_state["shuffle_state"]
+    if extras.get("repeat") is None and repeat is not None:
+        extras["repeat"] = repeat
 
-    if extras.get("position") is None:
-        extras["position"] = last_playback_state["progress_ms"]/1000
+    if extras.get("shuffle") is None and shuffle is not None:
+        extras["shuffle"] = shuffle
+
+    if extras.get("position") is None and progress_ms is not None:
+        extras["position"] = progress_ms/1000
 
     # ensure modification are set in main call data
     call_data["data"] = extras
@@ -145,8 +150,13 @@ async def async_rebuild_playback(
     if context_uri is None or extras.get("offset") is not None:
         return call_data
 
-    context_type: str = last_playback_state["context"]["type"]
-    current_item = last_playback_state["item"]
+    context_type: str = last_playback_state["context"].get("type")
+    item_uri = (last_playback_state.get("item") or {}).get("uri")
+
+    # no item to resume at (an ad, an unknown item): start the context
+    if item_uri is None:
+        call_data["data"]["offset"] = 0
+        return call_data
 
     # set the offset according to the context type. Albums, playlists and
     # liked songs resume at the current track's uri: Spotify starts that
@@ -154,10 +164,10 @@ async def async_rebuild_playback(
     # the context restarts from its first track. A numeric index needed
     # extra API calls and was off by one for albums (#95, #582).
     if context_type in ("album", "playlist", "collection"):
-        call_data["data"]["offset"] = current_item["uri"]
+        call_data["data"]["offset"] = item_uri
     # change the context to the episode if context is show
     elif context_type == "show":
-        call_data["spotify_uri"] = current_item["uri"]
+        call_data["spotify_uri"] = item_uri
         call_data["data"]["offset"] = 0
     elif context_type == "artist":
         call_data["data"]["offset"] = None
