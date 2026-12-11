@@ -171,6 +171,13 @@ Spotcast provides multiple WebSocket API endpoints, used for example by companio
 | [`spotcast/search`](./docs/websocket/search.md)             | Searches Spotify for playlists, tracks, albums or artists.                                                                                      |
 | [`spotcast/tracks`](./docs/websocket/tracks.md)             | Provides the list of tracks in a playlist.                                                                                                      |
 
+## Projects using Spotcast
+
+- [Google Home Resume](https://github.com/TheFes/Google-Home-Resume) by [TheFes](https://github.com/TheFes) - resumes what was playing on Google Home speakers after a TTS message or another interruption, including Spotify through `spotcast.transfer_playback`.
+- [Room Music Follow - Spotify](https://github.com/fixtse/blueprints/blob/main/follow_spotify.yaml) by [fixtse](https://github.com/fixtse) - a script blueprint that starts a playlist on a speaker or moves the current Spotify playback to it, with `spotcast.play_media` and `spotcast.transfer_playback`.
+
+Built something on Spotcast? Open an issue or a pull request to add it here.
+
 ## Related projects
 
 - [SpotifyPlus](https://github.com/thlucas1/homeassistantcomponent_spotifyplus) and [SpotifyPlus Card](https://github.com/thlucas1/spotifyplus_card) - a comprehensive Spotify integration and card, recommended when you need full Spotify control beyond starting playback.
