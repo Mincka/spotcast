@@ -2420,7 +2420,7 @@ wheels = [
 
 [[package]]
 name = "spotcast"
-version = "6.6.11"
+version = "6.6.12"
 source = { virtual = "." }
 dependencies = [
     { name = "atomicwrites-homeassistant" },
