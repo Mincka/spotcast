@@ -1,5 +1,5 @@
 atomicwrites-homeassistant>=1.4.1
-homeassistant>=2026.4.0
+homeassistant>=2026.8.0
 spotipy>=2.26.0
 PyChromecast>=14.0.10
 requests>=2.33.1

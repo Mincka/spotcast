@@ -229,7 +229,7 @@ class DeviceManager:  # pylint: disable=too-many-instance-attributes
 
             if device.device_data["type"] in self.DELETE_ON_UNAVAILABLE:
                 await device.async_remove(force_remove=True)
-                self.remove_device(device.device_info["identifiers"])
+                self.remove_device(device.registry_identifier)
             else:
                 self.unavailable_devices[key] = device
                 self.unavailable_since[key] = time()
@@ -338,18 +338,22 @@ class DeviceManager:  # pylint: disable=too-many-instance-attributes
         # keeping the same Home Assistant device id, so automations that
         # target the device keep working (see #586).
         device_registry = async_get_dr(self._account.hass)
-        old_identifiers = {(DOMAIN, device["id"])}
-        new_identifiers = {(DOMAIN, key)}
+        entry_id = self._account.entry_id
+        new_identifier = (DOMAIN, key)
 
-        if device_registry.async_get_device(new_identifiers) is not None:
+        if device_registry.async_get_device_by_identifier(
+            new_identifier, entry_id
+        ) is not None:
             return
 
-        device_entry = device_registry.async_get_device(old_identifiers)
+        device_entry = device_registry.async_get_device_by_identifier(
+            (DOMAIN, device["id"]), entry_id
+        )
 
         if device_entry is not None:
             device_registry.async_update_device(
                 device_entry.id,
-                new_identifiers=new_identifiers,
+                new_identifiers={new_identifier},
             )
 
     async def async_initialize(self):
@@ -446,7 +450,7 @@ class DeviceManager:  # pylint: disable=too-many-instance-attributes
             await device.async_remove(force_remove=True)
 
             try:
-                self.remove_device(device.device_info["identifiers"])
+                self.remove_device(device.registry_identifier)
             except KeyError:
                 LOGGER.debug(
                     "Device `%s` was already absent from the registry",
@@ -516,17 +520,17 @@ class DeviceManager:  # pylint: disable=too-many-instance-attributes
                     device_id,
                 )
 
-    def remove_device(
-            self,
-            identifiers: set[tuple[str, str]]
-    ):
-        """Removes a device from the device registry"""
+    def remove_device(self, identifier: tuple[str, str]):
+        """Removes this account's device registry entry for the
+        identifier. Raises KeyError when there is none."""
 
         device_registry = async_get_dr(self._account.hass)
-        device_entry = device_registry.async_get_device(identifiers)
+        device_entry = device_registry.async_get_device_by_identifier(
+            identifier, self._account.entry_id
+        )
 
         if device_entry is None:
-            raise KeyError(f"No device found for identifiers `{identifiers}`")
+            raise KeyError(f"No device found for identifier `{identifier}`")
 
         device_registry.async_remove_device(device_entry.id)
         LOGGER.info("Removed Device `%s`. No Longer reported", device_entry.id)

@@ -79,7 +79,7 @@ class SpotifyDevice(  # pylint: disable=too-many-instance-attributes
         self.playback_state: dict = {}
 
         self.device_info = DeviceInfo(
-            identifiers={(DOMAIN, self._identity_key)},
+            identifiers={self.registry_identifier},
             manufacturer="Spotify AB",
             model=f"Spotify Connect {self.device_data['type']}",
             name=self.name,
@@ -91,6 +91,13 @@ class SpotifyDevice(  # pylint: disable=too-many-instance-attributes
         name (which is stable) rather than the Spotify Connect device id
         (which changes between sessions for some devices)."""
         return f"{slugify(name)}_{account_id}"
+
+    @property
+    def registry_identifier(self) -> tuple[str, str]:
+        """The identifier of this device's device registry entry.
+        Exposed so callers never read it back out of `device_info`,
+        which HA turned into a dataclass in 2026.12 (see #108)."""
+        return (DOMAIN, self._identity_key)
 
     @property
     def account(self) -> SpotifyAccount:
