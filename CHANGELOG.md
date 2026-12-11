@@ -2,6 +2,16 @@
 
 This repository is the continuation of the original [fondberg/spotcast](https://github.com/fondberg/spotcast) project. For the history of releases prior to v6, see the [original project's releases](https://github.com/fondberg/spotcast/releases). Releases v6.3.0 through v6.5.2 are documented in the [GitHub release notes](https://github.com/Mincka/spotcast/releases).
 
+## Unreleased
+
+### Fixes
+
+- Home Assistant 2026.12 no longer logs "Detected that custom integration 'spotcast' calls `device_registry.async_get_device`" or "reads `DeviceInfo['identifiers']`". Spotcast looked up its device registry entries with a call Home Assistant deprecated (it stops working in 2027.8.0), and read a device's identifiers back out of its device info, which Home Assistant turned into a dataclass (that stops working in 2027.12.0). It now looks devices up within its own config entry and keeps the identifier itself. Both warnings came from the code that removes a Spotify Connect device once it is gone; the same change covers the cleanup of devices unavailable for longer than the stale device timeout, and the one-time migration of devices created by older versions (thanks @Sansverg0gne and @Booyaka101, [#108](https://github.com/Mincka/spotcast/issues/108)).
+
+### Changes
+
+- Spotcast now requires Home Assistant 2026.8 or later, the first version with the per-config-entry device lookup.
+
 ## v6.6.11 (2026-12-08)
 
 ### Fixes

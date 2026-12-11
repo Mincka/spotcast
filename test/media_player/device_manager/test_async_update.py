@@ -1,7 +1,7 @@
 """Module to test the async_update function"""
 
 from unittest import IsolatedAsyncioTestCase
-from unittest.mock import MagicMock, AsyncMock, patch
+from unittest.mock import MagicMock, AsyncMock, patch, call
 
 from custom_components.spotcast.media_player.device_manager import (
     DeviceManager,
@@ -511,9 +511,8 @@ class TestRemovedWebPlayer(IsolatedAsyncioTestCase):
             "type": "Web Player"
         }
 
-        self.device_manager.tracked_devices[WEB_KEY].device_info = {
-            "identifiers": {("spotcast", WEB_KEY)}
-        }
+        self.device_manager.tracked_devices[WEB_KEY]\
+            .registry_identifier = ("spotcast", WEB_KEY)
 
         await self.device_manager.async_update()
 
@@ -528,7 +527,9 @@ class TestRemovedWebPlayer(IsolatedAsyncioTestCase):
 
     def test_remove_device_called(self):
         try:
-            self.mocks["remove"].assert_called()
+            self.mocks["remove"].assert_called_once_with(
+                ("spotcast", WEB_KEY)
+            )
         except AssertionError:
             self.fail()
 
@@ -553,14 +554,19 @@ class TestLegacyEntityMigration(IsolatedAsyncioTestCase):
         self.device_entry = MagicMock()
         self.device_entry.id = "ha-device-id"
         self.device_registry = MagicMock()
-        self.device_registry.async_get_device = MagicMock(
+        self.device_registry.async_get_device_by_identifier = MagicMock(
             side_effect=[None, self.device_entry]
+        )
+        # deprecated in HA 2026.12, must not be used (see #108)
+        self.device_registry.async_get_device = MagicMock(
+            side_effect=AssertionError("deprecated async_get_device used")
         )
         self.device_registry.async_update_device = MagicMock()
         mock_dr.return_value = self.device_registry
 
         self.mock_account = MagicMock(spec=SpotifyAccount)
         self.mock_account.id = "dummy"
+        self.mock_account.entry_id = "entry"
         self.mock_account.hass = MagicMock()
         self.mock_callack = MagicMock(spec=AddEntitiesCallback)
 
@@ -590,6 +596,16 @@ class TestLegacyEntityMigration(IsolatedAsyncioTestCase):
             )
         except AssertionError:
             self.fail()
+
+    def test_device_looked_up_within_the_config_entry(self):
+        self.assertEqual(
+            self.device_registry.async_get_device_by_identifier
+            .call_args_list,
+            [
+                call(("spotcast", KEY), "entry"),
+                call(("spotcast", "1234"), "entry"),
+            ],
+        )
 
     def test_device_registry_identifier_moved(self):
         try:

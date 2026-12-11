@@ -15,6 +15,9 @@ from custom_components.spotcast.media_player.device_manager import (
 
 from test.media_player.device_manager import TEST_MODULE
 
+# deprecated in HA 2026.12, must not be used (see #108)
+DEPRECATED = AssertionError("deprecated async_get_device used")
+
 
 class TestDeviceFound(TestCase):
 
@@ -30,16 +33,25 @@ class TestDeviceFound(TestCase):
 
         self.mocks["device"].id = "foo"
         self.mocks["account"].hass = MagicMock(spec=HomeAssistant)
+        self.mocks["account"].entry_id = "entry"
 
-        self.mocks["registry"].async_get_device\
+        self.mocks["registry"].async_get_device_by_identifier\
             .return_value = self.mocks["device"]
+        self.mocks["registry"].async_get_device.side_effect = DEPRECATED
 
         self.manager = DeviceManager(
             self.mocks["account"],
             self.mocks["callback"],
         )
 
-        self.manager.remove_device({("spotcast", "1234")})
+        self.manager.remove_device(("spotcast", "1234"))
+
+    def test_device_looked_up_within_the_config_entry(self):
+        try:
+            self.mocks["registry"].async_get_device_by_identifier\
+                .assert_called_once_with(("spotcast", "1234"), "entry")
+        except AssertionError:
+            self.fail()
 
     def test_get_device_properly_called(self):
         try:
@@ -64,9 +76,11 @@ class TestDeviceNotFound(TestCase):
 
         self.mocks["device"].id = "foo"
         self.mocks["account"].hass = MagicMock(spec=HomeAssistant)
+        self.mocks["account"].entry_id = "entry"
 
-        self.mocks["registry"].async_get_device\
+        self.mocks["registry"].async_get_device_by_identifier\
             .return_value = None
+        self.mocks["registry"].async_get_device.side_effect = DEPRECATED
 
         self.manager = DeviceManager(
             self.mocks["account"],
@@ -74,4 +88,4 @@ class TestDeviceNotFound(TestCase):
         )
 
         with self.assertRaises(KeyError):
-            self.manager.remove_device({("spotcast", "1234")})
+            self.manager.remove_device(("spotcast", "1234"))

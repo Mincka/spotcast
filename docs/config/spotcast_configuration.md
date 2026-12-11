@@ -13,7 +13,7 @@ During the config flow Spotcast performs two authorizations: a normal one for yo
 ## Prerequisites
 
 - A **Spotify Premium** account.
-- Home Assistant `2026.4` or newer, with Spotcast [installed](../../README.md#installation).
+- Home Assistant `2026.8` or newer, with Spotcast [installed](../../README.md#installation).
 - A web browser to complete the authorization.
 
 ## 1. Create a Spotify Application

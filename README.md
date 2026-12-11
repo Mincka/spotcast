@@ -66,7 +66,7 @@ If you were on v4.x, you also need to set Spotcast up again. Spotify changed its
 
 ### Minimum Home Assistant version
 
-Spotcast is compatible with Home Assistant `2026.4` and later.
+Spotcast is compatible with Home Assistant `2026.8` and later.
 
 ### Official Spotify integration
 

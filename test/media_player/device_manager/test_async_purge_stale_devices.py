@@ -18,7 +18,7 @@ def build_manager() -> tuple[DeviceManager, MagicMock]:
     manager = DeviceManager(account, MagicMock())
     device = MagicMock(spec=SpotifyDevice)
     device.name = "Old Jam Device"
-    device.device_info = {"identifiers": {("spotcast", "foo")}}
+    device.registry_identifier = ("spotcast", "foo")
     device.async_remove = AsyncMock()
     manager.unavailable_devices["foo"] = device
     manager.remove_device = MagicMock()
@@ -48,7 +48,7 @@ class TestStaleDevicePurged(IsolatedAsyncioTestCase):
     def test_registry_entry_removed(self):
         try:
             self.manager.remove_device.assert_called_with(
-                {("spotcast", "foo")}
+                ("spotcast", "foo")
             )
         except AssertionError as exc:
             self.fail(exc)
