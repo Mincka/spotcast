@@ -13,7 +13,7 @@ The project uses trunk-based development:
 
 ## Development setup
 
-The project uses [uv](https://docs.astral.sh/uv/) for dependency management and [Task](https://taskfile.dev/) as a task runner (both optional, but convenient):
+The project uses [uv](https://docs.astral.sh/uv/) for dependency management (optional, but convenient):
 
 ```bash
 git clone https://github.com/Mincka/spotcast.git
@@ -21,21 +21,14 @@ cd spotcast
 uv sync
 ```
 
-Common tasks:
+Run the unit tests, or run them with branch coverage:
 
 ```bash
-task test        # run the unit tests
-task coverage    # run the tests with branch coverage
+uv run python -m unittest discover -s ./test -p "test_*.py"
+uv run coverage run --branch --omit=./test/* -m unittest discover -s ./test -p "test_*.py"
 ```
 
-Without `task`/`uv`, the equivalent commands are:
-
-```bash
-python -m unittest discover -s ./test -p "test_*.py"
-coverage run --branch --omit=./test/* -m unittest discover -s ./test -p "test_*.py"
-```
-
-A set of container definitions is available under `container/` (`compose.stable.yaml`, `compose.dev.yaml`, `compose.beta.yaml`, `compose.custom_version.yaml`) to test the integration against different Home Assistant versions with `podman-compose` (e.g. `task podman:stable`).
+Without `uv`, install `requirements.txt` and `requirements-dev.txt`, and drop the `uv run` prefix.
 
 ## Quality gates
 
