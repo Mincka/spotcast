@@ -25,8 +25,6 @@ Or open its page directly:
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Mincka&repository=spotcast&category=integration)
 
-Home Assistant refreshes the catalog when it starts and every 6 hours. If Spotcast does not show up, restart Home Assistant.
-
 You can also [install it manually](./docs/config/manual_installation.md).
 
 ### Coming from the original fondberg/spotcast?
