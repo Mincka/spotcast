@@ -2,6 +2,16 @@
 
 This repository is the continuation of the original [fondberg/spotcast](https://github.com/fondberg/spotcast) project. For the history of releases prior to v6, see the [original project's releases](https://github.com/fondberg/spotcast/releases). Releases v6.3.0 through v6.5.2 are documented in the [GitHub release notes](https://github.com/Mincka/spotcast/releases).
 
+## Unreleased
+
+### Fixes
+
+- Links copied from Spotify in a localized web player, such as `https://open.spotify.com/intl-fr/track/...`, now work in every action that takes a Spotify URI or link. The language part ended up in the URI (`spotify:intl-fr:track:...`), which Spotify does not recognize.
+
+### Documentation
+
+- New guide: [Getting a Spotify URI](docs/spotify_uris.md).
+
 ## v6.6.12 (2026-12-11)
 
 ### Fixes

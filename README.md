@@ -110,6 +110,8 @@ See [Integration Options](./docs/config/spotcast_configuration.md#integration-op
 | [spotcast.like_media](./docs/services/like_media.md)                   | Adds a list of media URIs to the user's liked content.                                               |
 | [spotcast.unlike_media](./docs/services/unlike_media.md)               | Removes a list of track URIs from the user's liked content.                                          |
 
+Actions that take a URI also accept a link copied from Spotify's **Share** menu. See [Getting a Spotify URI](./docs/spotify_uris.md).
+
 ### Data
 
 Playback actions accept a common `data` section. Here is a list of the common options; some actions have additional options, see each action's documentation for details.
