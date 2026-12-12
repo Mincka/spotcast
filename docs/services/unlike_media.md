@@ -18,6 +18,8 @@ data:
 
 A list of Spotify track URIs or URLs to remove from the library. This is the counterpart to [`like_media`](./like_media.md).
 
+See [Getting a Spotify URI](../spotify_uris.md) for easy ways to find one.
+
 ### `account` (str)
 
 *Optional*

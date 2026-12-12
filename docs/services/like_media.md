@@ -18,6 +18,8 @@ data:
 
 A list of Spotify URIs or URLs to be liked. These can represent various types of content, including tracks, albums, or playlists.
 
+See [Getting a Spotify URI](../spotify_uris.md) for easy ways to find one.
+
 ### `account` (str)
 
 *Optional*

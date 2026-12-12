@@ -31,6 +31,19 @@ class TestConversion(TestCase):
 
         self.assertEqual(url_to_uri(value), expected)
 
+    def test_localized_url(self):
+
+        values = [
+            "https://open.spotify.com/intl-fr/track/55mJleti2WfWEFNFcBduhc",
+            "https://open.spotify.com/intl-pt-BR/track/55mJleti2WfWEFNFcBduhc?si=89dc10a74e594be1",
+        ]
+
+        for value in values:
+            self.assertEqual(
+                url_to_uri(value),
+                "spotify:track:55mJleti2WfWEFNFcBduhc",
+            )
+
 
 class TestUri(TestCase):
 
