@@ -83,6 +83,10 @@ def url_to_uri(url: str) -> str:
     # replace first item with spotify
     elems[0] = "spotify"
 
+    # localized links have a language segment (`/intl-fr/track/...`)
+    if len(elems) > 1 and elems[1].startswith("intl-"):
+        del elems[1]
+
     uri = ":".join(elems)
 
     return uri

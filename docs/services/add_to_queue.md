@@ -19,6 +19,8 @@ data:
 
 A list of spotify URI or URL to add to the queue of the current playback
 
+See [Getting a Spotify URI](../spotify_uris.md) for easy ways to find one.
+
 ### `account` (str)
 
 *Optional*
