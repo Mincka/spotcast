@@ -10,20 +10,9 @@
 Spotcast is a Home Assistant custom integration that starts Spotify playback on an idle Chromecast or Spotify Connect device, so your automations can target both device families the same way.
 
 > [!IMPORTANT]
-> Spotcast requires a **Spotify Premium** account to work.
-
-> [!WARNING]
-> Some Spotcast features need permissions that Spotify does not grant to regular third-party applications. To obtain them, Spotcast authenticates one session under the identity of the official Spotify desktop application (this is the desktop authorization step during setup). This method is not officially supported by Spotify and may stop working without notice if Spotify changes its authentication systems. We do our best to adapt quickly when that happens, but temporary breakage is always possible.
-
-## Project scope
-
-Spotcast focuses on one thing and aims to do it well: **starting and transferring Spotify playback from Home Assistant automations**, including on devices that are not signed into your Spotify account (like Chromecast speakers). It intentionally keeps side features minimal.
-
-If you are looking for comprehensive Spotify control from Home Assistant (full media player, browsing, favorites management, near-complete Web API coverage), have a look at [SpotifyPlus](https://github.com/thlucas1/homeassistantcomponent_spotifyplus) and its companion [SpotifyPlus Card](https://github.com/thlucas1/spotifyplus_card) - they complement Spotcast rather than compete with it.
+> Spotcast requires a **Spotify Premium** account and Home Assistant `2026.8` or later.
 
 ## Installation
-
-### Marketplace
 
 Spotcast is in the catalog of the Home Assistant Marketplace (previously known as HACS):
 
@@ -38,51 +27,26 @@ Or open its page directly:
 
 Home Assistant refreshes the catalog when it starts and every 6 hours. If Spotcast does not show up, restart Home Assistant.
 
-### Manual installation
-
-1. Download the latest release from the [releases page](https://github.com/Mincka/spotcast/releases) (or in GitHub, click the `<> Code` button and select `Download ZIP`).
-2. Extract the archive.
-3. Copy the `custom_components/spotcast/` folder into the `custom_components/` folder of your Home Assistant configuration directory.
-4. Restart Home Assistant.
+You can also [install it manually](./docs/config/manual_installation.md).
 
 ### Coming from the original fondberg/spotcast?
 
-This repository is the maintained continuation of [fondberg/spotcast](https://github.com/fondberg/spotcast). Your Spotcast configuration belongs to the `spotcast` integration, not to the repository it was downloaded from, so switching keeps your accounts, entities and automations. Do **not** delete Spotcast under *Settings > Devices & services*: that is what would erase them.
+Follow the [migration guide](./docs/config/migration.md) to switch to this version.
 
-To switch:
+## Setup
 
-1. Delete the `custom_components/spotcast` folder in your Home Assistant configuration directory.
-2. Restart Home Assistant. Spotcast fails to load during this boot, that's expected.
-3. Install Spotcast from the [Marketplace](#marketplace).
-4. Restart Home Assistant again.
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with `https://my.home-assistant.io/redirect/oauth` as a **Redirect URI**, or reuse the one you created for the official Spotify integration.
+2. Add the Spotcast integration in Home Assistant:
 
-Since Home Assistant 2026.11, the restart in step 2 matters: the Marketplace only notices the old folder is gone when Home Assistant starts. Until then, installing Spotcast fails with *"The spotcast directory belongs to fondberg/spotcast"*.
+   [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=spotcast)
 
-fondberg/spotcast has been removed from the catalog, so Home Assistant may show a repair saying so and pointing to its Marketplace page to uninstall it. Follow the steps above instead: the Marketplace refuses to uninstall it while Spotcast is set up, and asks you to delete Spotcast under *Settings > Devices & services*, which would erase your configuration.
+3. Enter the Client ID and Client Secret of your app, then follow the steps on screen.
 
-If you were on v4.x, you also need to set Spotcast up again. Spotify changed its authentication, so v4 can no longer log in, and v6 replaces the old `sp_dc`/`sp_key` YAML with a setup flow (see the [configuration guide](./docs/config/spotcast_configuration.md)). Update your automations too: `spotcast.start` became [`spotcast.play_media`](./docs/services/play_media.md) and related actions, and `spotcast.play_category` was removed.
+The [configuration guide](./docs/config/spotcast_configuration.md) explains each step in detail. Entered the wrong Client ID or Client Secret? Home Assistant keeps them outside the integration, so see [changing or resetting the application credentials](./docs/config/spotcast_configuration.md#changing-or-resetting-the-application-credentials).
 
-## Configuration
+The [official Spotify integration](https://www.home-assistant.io/integrations/spotify/) is not required, except for media browsing.
 
-### Minimum Home Assistant version
-
-Spotcast is compatible with Home Assistant `2026.8` and later.
-
-### Official Spotify integration
-
-The [Home Assistant Spotify integration](https://www.home-assistant.io/integrations/spotify/) is **not required** by Spotcast, except for media browsing. You can set it up here:
-
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=spotify)
-
-### Setup
-
-Follow the [configuration guide](./docs/config/spotcast_configuration.md) or click the link below to start the config flow (links to the relevant documentation are provided directly in the configuration steps):
-
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=spotcast)
-
-Entered the wrong Client ID or Client Secret? Home Assistant keeps them outside the integration, so see [changing or resetting the application credentials](./docs/config/spotcast_configuration.md#changing-or-resetting-the-application-credentials).
-
-### Options
+## Options
 
 Each account exposes options under **Settings > Devices & services > Spotcast > Configure**:
 
@@ -172,6 +136,12 @@ Spotcast provides multiple WebSocket API endpoints, used for example by companio
 | [`spotcast/playlists`](./docs/websocket/playlists.md)       | Provides the list of the user's playlists.                                                                                                      |
 | [`spotcast/search`](./docs/websocket/search.md)             | Searches Spotify for playlists, tracks, albums or artists.                                                                                      |
 | [`spotcast/tracks`](./docs/websocket/tracks.md)             | Provides the list of tracks in a playlist.                                                                                                      |
+
+## Project scope
+
+Spotcast focuses on one thing and aims to do it well: **starting and transferring Spotify playback from Home Assistant automations**, including on devices that are not signed into your Spotify account (like Chromecast speakers). It intentionally keeps side features minimal.
+
+If you are looking for comprehensive Spotify control from Home Assistant (full media player, browsing, favorites management, near-complete Web API coverage), have a look at [SpotifyPlus](https://github.com/thlucas1/homeassistantcomponent_spotifyplus) and its companion [SpotifyPlus Card](https://github.com/thlucas1/spotifyplus_card) - they complement Spotcast rather than compete with it.
 
 ## Projects using Spotcast
 

@@ -9,7 +9,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a problem! Before filing, please check the [configuration guide](https://github.com/Mincka/spotcast/blob/main/docs/config/spotcast_configuration.md) for setup questions. If you are upgrading from v5, the configuration process changed completely; see the [README](https://github.com/Mincka/spotcast#upgrading-from-v5).
+        Thanks for taking the time to report a problem! Before filing, please check the [configuration guide](https://github.com/Mincka/spotcast/blob/main/docs/config/spotcast_configuration.md) for setup questions. If you are upgrading from v5, the configuration process changed completely; see the [migration guide](https://github.com/Mincka/spotcast/blob/main/docs/config/migration.md).
   - type: checkboxes
     id: latest_version
     attributes:
